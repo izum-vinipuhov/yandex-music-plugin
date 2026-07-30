@@ -1,0 +1,91 @@
+{
+  "manifestVersion": 1,
+  "apiVersion": 23,
+  "id": "com.izum.vinipuhov.music.example.ya.api",
+  "name": {
+    "en": "Yandex Music Provider",
+    "ru": "Провайдер Яндекс.Музыка"
+  },
+  "version": "0.1.0",
+  "minAppVersion": "0.1.2",
+  "author": {
+    "name": "Izum Music Plugins",
+    "url": "https://github.com/izum-vinipuhov/yandex-music-plugin"
+  },
+  "description": {
+    "en": "Content provider for Yandex Music: home feed, search, albums, artists, playlists, history and streaming. Requires an active subscription and an OAuth token.",
+    "ru": "Контент-провайдер для Яндекс.Музыки: главная, поиск, альбомы, артисты, плейлисты, история и стриминг. Требуется активная подписка и OAuth-токен."
+  },
+  "icon": "icon.webp",
+  "homepage": "https://github.com/izum-vinipuhov/yandex-music-plugin",
+  "beta": false,
+  "view": {
+    "entry": "index.html",
+    "title": "Yandex Music",
+    "preferredWidth": 720,
+    "preferredHeight": 640
+  },
+  "background": {
+    "entry": "background.js"
+  },
+  "permissions": {
+    "provider": true,
+    "network": true,
+    "background": true,
+    "storage": {
+      "secure": true
+    },
+    "modals": ["alert", "confirm", "form"],
+    "notifications": true,
+    "system": {
+      "openLinks": true,
+      "clipboard": true
+    }
+  },
+  "provider": {
+    "id": "yandex",
+    "name": {
+      "en": "Yandex Music",
+      "ru": "Яндекс.Музыка",
+      "uk": "Яндекс.Музика",
+      "kk": "Яндекс.Музыка",
+      "hy": "Yandex.Երաժշտություն",
+      "uz": "Yandex.Musiqa",
+      "us": "Yandex Music"
+    },
+    "capabilities": [
+      "home",
+      "search",
+      "album",
+      "artist",
+      "playlist",
+      "history",
+      "library",
+      "radio",
+      "radioSettings",
+      "lyrics",
+      "stream",
+      "like",
+      "dislike",
+      "artistLike",
+      "albumLike",
+      "playlistEdit",
+      "playlistFollow",
+      "network",
+      "share",
+      "shareFile",
+      "linkResolve",
+      "playlistDescription",
+      "playlistLibraryOrder",
+      "playlistCollaborativeJoin",
+      "playlistRecommendations",
+      "playlistMutationDiff",
+      "likeStatus"
+    ]
+  },
+  "locales": {
+    "default": "en",
+    "supported": ["en", "ru", "uk", "uz", "kk", "hy", "us"],
+    "path": "locales/{lang}.json"
+  }
+}

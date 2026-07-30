@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Yandex Music</title>
+    <style>
+        /* Local subset of Material Symbols Rounded — only the icons we use
+           (music_note, error, check_circle, content_copy, open_in_new, expand_more,
+            person, hub, refresh, logout, warning, check).
+           Bundled in the plugin so icons render offline. ~3.2 KB. */
+        @font-face {
+            font-family: 'Material Symbols Rounded';
+            font-style: normal;
+            font-weight: 400;
+            font-display: block;
+            src: url('material-symbols-rounded.woff2') format('woff2');
+        }
+
+        :root {
+            --bg-app: #ffffff;
+            --bg-card: #faf8ff;
+            --surface-2: #fafafa;
+            --surface-2-hover: #f4f4f5;
+            --surface-icon-idle: #f3eefa;
+            --surface-icon-hover: #ebe3f5;
+            --border: rgba(139, 122, 184, 0.12);
+            --border-soft: rgba(0, 0, 0, 0.04);
+            --accent: #c5b5fd;
+            --accent-strong: #a78bfa;
+            --accent-deep: #8b5cf6;
+            --accent-soft-1: rgba(168, 144, 214, 0.14);
+            --accent-soft-2: rgba(168, 144, 214, 0.20);
+            --accent-border: rgba(168, 144, 214, 0.18);
+            --accent-border-h: rgba(168, 144, 214, 0.28);
+            --text-1: #18181b;
+            --text-2: #71717a;
+            --text-3: #a1a1aa;
+            --text-link: #8870bd;
+            --text-link-hover: #6d56a8;
+            --text-primary-btn: #6d56a8;
+            --danger: #ef4444;
+            --danger-text: #dc2626;
+            --warn: #f59e0b;
+            --ok: #10b981;
+            --r-sm: 10px;
+            --r-md: 12px;
+            --r-2xl: 18px;
+            --r-pill: 9999px;
+            --shadow-card: 0 1px 2px rgba(108, 87, 163, .04), 0 8px 24px -10px rgba(108, 87, 163, .10);
+            --shadow-primary-h: 0 4px 12px -6px rgba(168, 144, 214, .40);
+            --focus-ring: 0 0 0 3px rgba(197, 181, 253, .15);
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --font: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        html.dark {
+            --bg-app: #0a0a0a;
+            --bg-card: rgba(205, 129, 255, .04);
+            --surface-2: rgba(255, 255, 255, .05);
+            --surface-2-hover: rgba(255, 255, 255, .10);
+            --surface-icon-idle: #251f35;
+            --surface-icon-hover: #2d2640;
+            --border: rgba(168, 144, 214, .08);
+            --border-soft: rgba(255, 255, 255, .06);
+            --accent-soft-1: rgba(168, 144, 214, .12);
+            --accent-soft-2: rgba(168, 144, 214, .18);
+            --accent-border: rgba(168, 144, 214, .14);
+            --accent-border-h: rgba(168, 144, 214, .24);
+            --accent-deep: #c5b5fd;
+            --text-1: #fff;
+            --text-2: rgba(255, 255, 255, .55);
+            --text-3: rgba(255, 255, 255, .30);
+            --text-link: #b8a4e3;
+            --text-link-hover: #d4c2f0;
+            --text-primary-btn: #c9b6e8;
+            --danger: #f87171;
+            --danger-text: #fca5a5;
+            --warn: #fbbf24;
+            --ok: #34d399;
+            --shadow-card: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px -10px rgba(0, 0, 0, .45);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            html:not(.light):not(.dark) {
+                --bg-app: #0a0a0a;
+                --bg-card: rgba(205, 129, 255, .04);
+                --surface-2: rgba(255, 255, 255, .05);
+                --surface-2-hover: rgba(255, 255, 255, .10);
+                --surface-icon-idle: #251f35;
+                --surface-icon-hover: #2d2640;
+                --border: rgba(168, 144, 214, .08);
+                --border-soft: rgba(255, 255, 255, .06);
+                --accent-soft-1: rgba(168, 144, 214, .12);
+                --accent-soft-2: rgba(168, 144, 214, .18);
+                --accent-border: rgba(168, 144, 214, .14);
+                --accent-border-h: rgba(168, 144, 214, .24);
+                --accent-deep: #c5b5fd;
+                --text-1: #fff;
+                --text-2: rgba(255, 255, 255, .55);
+                --text-3: rgba(255, 255, 255, .30);
+                --text-link: #b8a4e3;
+                --text-link-hover: #d4c2f0;
+                --text-primary-btn: #c9b6e8;
+                --danger: #f87171;
+                --danger-text: #fca5a5;
+                --warn: #fbbf24;
+                --ok: #34d399;
+                --shadow-card: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px -10px rgba(0, 0, 0, .45);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: var(--bg-app);
+            color: var(--text-1);
+            font-family: var(--font);
+            font-size: 14px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .material-symbols-rounded {
+            font-family: 'Material Symbols Rounded';
+            font-weight: normal;
+            font-style: normal;
+            line-height: 1;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+            max-width: 560px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+            margin: 12px 0 24px;
+        }
+
+        .brand .logo {
+            width: 72px;
+            height: 72px;
+            border-radius: var(--r-2xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-soft-1);
+            color: var(--accent-deep);
+            box-shadow: var(--shadow-card);
+        }
+
+        .brand .logo .material-symbols-rounded {
+            font-size: 40px;
+        }
+
+        .brand h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -.01em;
+            margin: 0;
+            color: var(--text-1);
+        }
+
+        .brand p {
+            font-size: 13px;
+            color: var(--text-2);
+            margin: 0;
+            line-height: 1.5;
+            max-width: 420px;
+        }
+
+        input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border-radius: var(--r-md);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+
+        input::placeholder {
+            color: var(--text-3);
+        }
+
+        input:focus {
+            border-color: rgba(197, 181, 253, .60);
+            box-shadow: var(--focus-ring);
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-1);
+            margin-bottom: 6px;
+        }
+
+        .field .desc {
+            color: var(--text-2);
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 6px;
+        }
+
+        button.primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            height: 44px;
+            padding: 0 16px;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--accent-border);
+            background: var(--accent-soft-1);
+            color: var(--text-primary-btn);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease, opacity .2s ease;
+        }
+
+        button.primary:hover:not(:disabled) {
+            background: var(--accent-soft-2);
+            border-color: var(--accent-border-h);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-primary-h);
+        }
+
+        button.primary:active:not(:disabled) {
+            transform: translateY(0) scale(.99);
+        }
+
+        button.primary:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+            pointer-events: none;
+        }
+
+        button.ghost {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            height: 44px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            background: var(--surface-2);
+            color: var(--text-1);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color .15s ease, transform .15s ease, opacity .15s ease;
+        }
+
+        button.ghost:hover:not(:disabled) {
+            background: var(--surface-2-hover);
+        }
+
+        button.ghost:active:not(:disabled) {
+            transform: scale(.99);
+        }
+
+        button.ghost:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-row > * {
+            flex: 1;
+        }
+
+        .info-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--r-md);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .info-card h2 {
+            font-size: 13px;
+            font-weight: 700;
+            margin: 0 0 10px;
+            color: var(--text-1);
+        }
+
+        .info-card ol {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .info-card li {
+            font-size: 13px;
+            color: var(--text-2);
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+
+        .info-card code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12px;
+            background: var(--surface-icon-idle);
+            padding: 1px 5px;
+            border-radius: 5px;
+        }
+
+        .info-card a {
+            color: var(--text-link);
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .info-card a:hover {
+            color: var(--text-link-hover);
+            text-decoration: underline;
+        }
+
+        .code-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--r-md);
+            padding: 20px 16px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .code-card .code-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 6px 0 4px;
+        }
+
+        .code-card .code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            color: var(--accent-deep);
+            user-select: all;
+        }
+
+        .code-card .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text-2);
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color .15s ease, color .15s ease, transform .15s ease;
+        }
+
+        .code-card .copy-btn:hover:not(:disabled) {
+            background: var(--surface-2-hover);
+            color: var(--text-1);
+        }
+
+        .code-card .copy-btn:active:not(:disabled) {
+            transform: scale(.94);
+        }
+
+        .code-card .copy-btn .material-symbols-rounded {
+            font-size: 20px;
+        }
+
+        .code-card .copy-btn.copied {
+            color: var(--ok);
+            border-color: rgba(16, 185, 129, .30);
+            background: rgba(16, 185, 129, .08);
+        }
+
+        .code-card .code-hint {
+            font-size: 12px;
+            color: var(--text-2);
+            line-height: 1.5;
+            margin: 0 0 14px;
+        }
+
+        .code-card .code-link {
+            font-size: 13px;
+            word-break: break-all;
+            margin-top: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .code-card .code-link .material-symbols-rounded {
+            font-size: 14px;
+            opacity: .7;
+        }
+
+        .code-card a {
+            color: var(--text-link);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .code-card a:hover {
+            color: var(--text-link-hover);
+            text-decoration: underline;
+        }
+
+        .code-card .waiting {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-2);
+            margin-top: 14px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+            color: var(--text-3);
+            font-size: 12px;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .manual-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-link);
+            font-weight: 600;
+            user-select: none;
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+        }
+
+        .manual-toggle:hover {
+            color: var(--text-link-hover);
+        }
+
+        .manual-body {
+            margin-top: 14px;
+        }
+
+        .settings-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--r-md);
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+
+        .settings-card h2 {
+            font-size: 13px;
+            font-weight: 700;
+            margin: 0 0 12px;
+            color: var(--text-1);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .toggle-row .toggle-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toggle-row .toggle-text .toggle-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-1);
+            display: block;
+        }
+
+        .toggle-row .toggle-text .toggle-hint {
+            font-size: 12px;
+            color: var(--text-2);
+            margin-top: 4px;
+            line-height: 1.45;
+        }
+
+        .switch {
+            position: relative;
+            flex-shrink: 0;
+            width: 42px;
+            height: 24px;
+            display: inline-block;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: var(--surface-icon-idle);
+            border-radius: 24px;
+            transition: background-color .2s ease;
+        }
+
+        .switch .slider::before {
+            content: '';
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            top: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform .2s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+        }
+
+        .switch input:checked + .slider {
+            background: var(--accent-strong);
+        }
+
+        .switch input:checked + .slider::before {
+            transform: translateX(18px);
+        }
+
+        .account-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--r-md);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .account-card .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-soft-1);
+            color: var(--accent-deep);
+        }
+
+        .account-card .avatar .material-symbols-rounded {
+            font-size: 30px;
+        }
+
+        .account-card .ac-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .account-card .ac-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-1);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .account-card .ac-sub {
+            font-size: 12px;
+            color: var(--text-2);
+            margin-top: 3px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: var(--r-pill);
+            background: var(--surface-icon-idle);
+            color: var(--text-2);
+        }
+
+        .badge.ok {
+            background: rgba(16, 185, 129, .12);
+            color: var(--ok);
+        }
+
+        .badge.warn {
+            background: rgba(245, 158, 11, .14);
+            color: var(--warn);
+        }
+
+        .badge .material-symbols-rounded {
+            font-size: 14px;
+        }
+
+        .alert {
+            display: none;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            border-radius: var(--r-md);
+            padding: 12px 14px;
+            margin-bottom: 16px;
+        }
+
+        .alert.show {
+            display: flex;
+        }
+
+        .alert.error {
+            background: rgba(239, 68, 68, .10);
+            color: var(--danger-text);
+        }
+
+        .alert.success {
+            background: rgba(16, 185, 129, .10);
+            color: var(--ok);
+        }
+
+        .alert .material-symbols-rounded {
+            font-size: 18px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid rgba(168, 144, 214, .30);
+            border-top-color: var(--accent-deep);
+            animation: spin .7s linear infinite;
+            display: inline-block;
+            /* will-change is enough for GPU hinting; DON'T set
+               transform: translateZ(0) here — it conflicts with transform
+               from @keyframes (different transform lists), causing WKWebView
+               (Tauri/macOS) to occasionally "stick" on composite layer
+               promotion/demotion and freeze the animation. */
+            will-change: transform;
+            backface-visibility: hidden;
+            /* Explicit from/to with the same transform property
+               ensures monotonic interpolation. */
+            transform-origin: 50% 50%;
+        }
+
+        /* ===== Custom Dropdown (§5.12 — replaces native <select>) ===== */
+        /* Theme-dependent item colors driven by variables (auto dark support). */
+        :root {
+            --dd-menu-bg: #faf8ff;
+            --dd-item-text: #27272a;
+            --dd-item-hover: #f4f4f5;
+            --dd-item-active-bg: var(--accent-soft-1);
+            --dd-item-active-text: var(--text-primary-btn);
+        }
+
+        html.dark {
+            --dd-menu-bg: #120f14;
+            --dd-item-text: rgba(255, 255, 255, .80);
+            --dd-item-hover: rgba(255, 255, 255, .10);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            html:not(.light):not(.dark) {
+                --dd-menu-bg: #120f14;
+                --dd-item-text: rgba(255, 255, 255, .80);
+                --dd-item-hover: rgba(255, 255, 255, .10);
+            }
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-flex;
+            flex-shrink: 0;
+        }
+
+        .dropdown__trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            height: 36px;
+            min-width: 140px;
+            padding: 0 10px 0 12px;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .1s ease;
+        }
+
+        .dropdown__trigger:hover {
+            background: var(--surface-2-hover);
+        }
+
+        .dropdown__trigger:active {
+            transform: scale(.98);
+        }
+
+        .dropdown__trigger:focus-visible {
+            outline: none;
+            border-color: rgba(197, 181, 253, .60);
+            box-shadow: var(--focus-ring);
+        }
+
+        .dropdown__trigger .dropdown__chev {
+            font-size: 20px;
+            line-height: 1;
+            color: var(--text-3);
+            flex-shrink: 0;
+            transition: transform .2s ease;
+        }
+
+        .dropdown.open .dropdown__trigger .dropdown__chev {
+            transform: rotate(180deg);
+        }
+
+        .dropdown__menu {
+            list-style: none;
+            margin: 0;
+            padding: 4px;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 100%;
+            z-index: 50;
+            border-radius: var(--r-md);
+            background: var(--dd-menu-bg);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
+        }
+
+        .dropdown:not(.open) .dropdown__menu {
+            display: none;
+        }
+
+        .dropdown__item {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: var(--r-sm);
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            color: var(--dd-item-text);
+            white-space: nowrap;
+            transition: background-color .15s ease, transform .15s ease;
+        }
+
+        .dropdown__item:hover {
+            background: var(--dd-item-hover);
+        }
+
+        .dropdown__item:active {
+            transform: scale(.98);
+        }
+
+        .dropdown__item.selected {
+            background: var(--dd-item-active-bg);
+            color: var(--dd-item-active-text);
+        }
+
+        .dropdown__item-check {
+            font-size: 18px;
+            line-height: 1;
+            flex-shrink: 0;
+            color: var(--accent-deep);
+            opacity: 0;
+        }
+
+        .dropdown__item.selected .dropdown__item-check {
+            opacity: 1;
+        }
+
+        .dropdown__item-label {
+            flex: 1 1 0%;
+            min-width: 0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: calc(16px + var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-1);
+            padding: 11px 18px;
+            border-radius: var(--r-pill);
+            opacity: 0;
+            pointer-events: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: opacity .25s ease, transform .25s ease;
+            z-index: 50;
+            box-shadow: var(--shadow-card);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+<main>
+    <div class="brand">
+        <div class="logo"><i class="material-symbols-rounded">music_note</i></div>
+        <h1 id="brand-title">Yandex Music</h1>
+        <p id="brand-desc">Sign in with your Yandex account to use Yandex Music as a content provider.</p>
+    </div>
+
+    <div class="alert" id="alert"><i class="material-symbols-rounded" id="alert-icon">error</i><span
+            id="alert-text"></span></div>
+
+    <!-- LOGGED OUT -->
+    <section id="view-login">
+        <!-- Primary: OAuth Device Flow -->
+        <div class="info-card" id="device-help">
+            <h2 id="device-title">Sign in with a code</h2>
+            <ol id="device-steps">
+                <li id="device-1">Press "Sign in with Yandex" below.</li>
+                <li id="device-2">Open the shown page and enter the code.</li>
+                <li id="device-3">Confirm access — sign-in completes automatically.</li>
+            </ol>
+        </div>
+
+        <button class="primary" id="btn-device"><span id="btn-device-label">Sign in with Yandex</span></button>
+
+        <!-- Device-code waiting card (hidden until started) -->
+        <div class="code-card hidden" id="device-code-card">
+            <div class="code-hint" id="device-code-hint">Open this page and enter the code:</div>
+            <div class="code-row">
+                <span class="code" id="device-code">— — — —</span>
+                <button class="copy-btn" id="btn-copy-code" type="button" aria-label="Copy code" title="Copy code">
+                    <i class="material-symbols-rounded" id="btn-copy-code-icon">content_copy</i>
+                </button>
+            </div>
+            <div class="code-link">
+                <i class="material-symbols-rounded">open_in_new</i>
+                <a id="device-link" href="https://ya.ru/device" rel="noopener">https://ya.ru/device</a>
+            </div>
+            <div class="waiting"><span class="spinner"></span><span id="device-waiting">Waiting for confirmation…</span>
+            </div>
+            <div style="margin-top:14px;">
+                <button class="ghost" id="btn-device-cancel"><span id="btn-device-cancel-label">Cancel</span></button>
+            </div>
+        </div>
+
+        <!-- Fallback: manual token -->
+        <div class="divider" id="divider"><span id="divider-text">or</span></div>
+
+        <button class="manual-toggle" id="manual-toggle">
+            <i class="material-symbols-rounded" id="manual-chevron">expand_more</i>
+            <span id="manual-toggle-label">Paste a token manually</span>
+        </button>
+
+        <div class="manual-body hidden" id="manual-body">
+            <div class="info-card">
+                <h2 id="help-title">How to get your token</h2>
+                <ol id="help-steps">
+                    <li id="help-1">Open the Yandex OAuth page in your browser.</li>
+                    <li id="help-2">Authorize and copy the <code>access_token</code> value from the redirect URL.</li>
+                    <li id="help-3">Paste it below and press "Sign in".</li>
+                </ol>
+                <p style="margin:10px 0 0;"><a id="help-link"
+                                               href="https://oauth.yandex.ru/authorize?response_type=token&client_id=23cabbbdc6cd418abb4b39c32c41195d"
+                                               rel="noopener">https://oauth.yandex.ru/authorize…</a></p>
+            </div>
+
+            <div class="field">
+                <label id="lbl-token">OAuth token</label>
+                <input id="token" type="password" placeholder="y0_AgAAAA…" autocomplete="off" spellcheck="false">
+                <div class="desc" id="desc-token">Stored encrypted in the secure keychain — never in plaintext.</div>
+            </div>
+
+            <button class="ghost" id="btn-login"><span id="btn-login-label">Sign in</span></button>
+        </div>
+    </section>
+
+    <!-- LOGGED IN: account info -->
+    <section id="view-account" class="hidden">
+        <div class="account-card">
+            <div class="avatar"><i class="material-symbols-rounded">person</i></div>
+            <div class="ac-meta">
+                <div class="ac-name" id="ac-name">—</div>
+                <div class="ac-sub" id="ac-sub"></div>
+            </div>
+        </div>
+
+        <!-- Settings: record listening history toggle + audio quality dropdown -->
+        <div class="settings-card">
+            <h2 id="settings-title">Settings</h2>
+            <!--        <div class="toggle-row">
+                      <div class="toggle-text">
+                        <span class="toggle-label" id="rec-history-label">Record listening history</span>
+                        <span class="toggle-hint" id="rec-history-hint">When enabled, played tracks are added to your Yandex Music listening history.</span>
+                      </div>
+                      <label class="switch">
+                        <input type="checkbox" id="rec-history-toggle">
+                        <span class="slider"></span>
+                      </label>
+                    </div>-->
+
+            <div class="toggle-row" style="margin-top:14px;">
+                <div class="toggle-text">
+                    <span class="toggle-label" id="quality-label">Audio quality</span>
+                    <span class="toggle-hint" id="quality-hint">Bitrate used for both playback and downloads. Higher quality requires Yandex Plus.</span>
+                </div>
+                <div class="dropdown" id="quality-dropdown">
+                    <button class="dropdown__trigger" id="quality-trigger" type="button"
+                            aria-haspopup="listbox" aria-expanded="false">
+                        <span class="dropdown__value" id="quality-value">High — 320 kbps</span>
+                        <i class="material-symbols-rounded dropdown__chev">expand_more</i>
+                    </button>
+                    <ul class="dropdown__menu" id="quality-menu" role="listbox">
+                        <li class="dropdown__item" role="option" data-value="low">
+                            <span class="dropdown__item-label" id="quality-opt-low">Low — 64 kbps</span>
+                            <i class="material-symbols-rounded dropdown__item-check">check</i>
+                        </li>
+                        <li class="dropdown__item" role="option" data-value="normal">
+                            <span class="dropdown__item-label" id="quality-opt-normal">Normal — 192 kbps</span>
+                            <i class="material-symbols-rounded dropdown__item-check">check</i>
+                        </li>
+                        <li class="dropdown__item" role="option" data-value="high">
+                            <span class="dropdown__item-label" id="quality-opt-high">High — 320 kbps</span>
+                            <i class="material-symbols-rounded dropdown__item-check">check</i>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SHARE_TRACK_PLAN Session 13 (Plugin API v23) — Share Mode dropdown.
+                 Lets the user pick what the host's "Share" button does
+                 in TrackContextMenu: link / file + link / file.
+                 Stored via API.storage (see background.js:
+                 SHARE_MODE_KEY, loadShareMode, setShareModePref), read
+                 by the host via provider.getShareMode(). Default is 'link'. -->
+            <div class="toggle-row" style="margin-top:14px;">
+                <div class="toggle-text">
+                    <span class="toggle-label" id="share-mode-label">Share button behavior</span>
+                    <span class="toggle-hint" id="share-mode-hint">Choose what the «Share» button in the track menu does.</span>
+                </div>
+                <div class="dropdown" id="share-mode-dropdown">
+                    <button class="dropdown__trigger" id="share-mode-trigger" type="button"
+                            aria-haspopup="listbox" aria-expanded="false" style="min-width:160px;">
+                        <span class="dropdown__value" id="share-mode-value">Default (link)</span>
+                        <i class="material-symbols-rounded dropdown__chev">expand_more</i>
+                    </button>
+                    <ul class="dropdown__menu" id="share-mode-menu" role="listbox">
+                        <li class="dropdown__item" role="option" data-value="link">
+                            <span class="dropdown__item-label" id="share-mode-opt-link">Default (link)</span>
+                            <i class="material-symbols-rounded dropdown__item-check">check</i>
+                        </li>
+                        <li class="dropdown__item" role="option" data-value="file_with_link">
+                            <span class="dropdown__item-label" id="share-mode-opt-file-with-link">File + link</span>
+                            <i class="material-symbols-rounded dropdown__item-check">check</i>
+                        </li>
+                        <li class="dropdown__item" role="option" data-value="file">
+                            <span class="dropdown__item-label" id="share-mode-opt-file">File</span>
+                            <i class="material-symbols-rounded dropdown__item-check">check</i>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- PLUG_FIX: provider activation block.
+             - #provider-enable-row — "Enable provider" button, visible when disabled;
+             - #provider-active-row — "Provider enabled" status + "Disable" button,
+               visible when active. Toggled via .hidden in refreshProviderActive().
+             margin-bottom — spacing from the next row (refresh / sign out). -->
+        <div class="btn-row" id="provider-enable-row" style="margin-bottom:12px;">
+            <button class="primary" id="btn-provider-enable" style="flex:1 1 100%;">
+                <i class="material-symbols-rounded">hub</i>
+                <span id="btn-provider-enable-label">Enable provider</span>
+            </button>
+        </div>
+
+        <div class="provider-active-card hidden" id="provider-active-row"
+             style="display:flex; align-items:center; gap:12px;
+                    background: rgba(16, 185, 129, .10);
+                    border: 1px solid rgba(16, 185, 129, .25);
+                    border-radius: var(--r-md);
+                    padding: 12px 14px;
+                    margin-bottom: 12px;">
+            <i class="material-symbols-rounded" style="color: var(--ok); font-size: 20px;">check_circle</i>
+            <span id="provider-active-label" style="flex:1; font-size:14px; font-weight:600; color: var(--ok);">Provider is active</span>
+            <button class="ghost" id="btn-provider-disable"
+                    style="width:auto; height:32px; padding:0 14px; font-size:13px; flex-shrink:0;">
+                <span id="btn-provider-disable-label">Disable</span>
+            </button>
+        </div>
+
+        <div class="btn-row">
+            <button class="ghost" id="btn-refresh"><i class="material-symbols-rounded">refresh</i><span
+                    id="btn-refresh-label">Refresh</span></button>
+            <button class="ghost" id="btn-logout"><i class="material-symbols-rounded">logout</i><span
+                    id="btn-logout-label">Sign out</span></button>
+        </div>
+    </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    (function () {
+        var API = window.MusicPluginAPI
+        var pending = {}
+        var rpcId = 0
+        var deviceAuthId = null   // id of the active startDeviceAuth RPC (matches background events)
+
+        function t(key, params) {
+            try {
+                return API.i18n.t(key, params)
+            } catch (e) {
+                return key
+            }
+        }
+
+        function $(id) {
+            return document.getElementById(id)
+        }
+
+        function escapeHtml(s) {
+            return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+                return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]
+            })
+        }
+
+        // ----- messaging RPC to background -----
+        // Tauri/webview quirk: on first iframe mount the messaging channel
+        // sometimes hasn't "warmed up" by the time the first
+        // API.messaging.send fires — the send goes nowhere (host logs show
+        // "Unhandled Promise Rejection: The resource id ... is invalid"),
+        // background never gets the request and the UI waits forever. So
+        // we use safe send with retries: 4 attempts at 800ms intervals,
+        // until a response arrives. Once the response comes, subsequent
+        // retries are no-ops (pending[id] already removed in onMessage).
+        function safeSend(msg, attempt) {
+            attempt = attempt || 0
+            try {
+                API.messaging.send(msg)
+            } catch (e) {
+                try { console.warn('[ya-view] messaging.send threw:', String((e && e.message) || e)) } catch (_) {}
+            }
+            if (attempt < 3) {
+                setTimeout(function () {
+                    if (pending[msg.id]) {
+                        try { console.log('[ya-view] retry send', msg.action, msg.id, 'attempt', attempt + 1) } catch (_) {}
+                        safeSend(msg, attempt + 1)
+                    }
+                }, 800)
+            }
+        }
+
+        function call(action, extra) {
+            return new Promise(function (resolve, reject) {
+                var id = 'v' + (++rpcId)
+                pending[id] = {resolve: resolve, reject: reject}
+                var msg = Object.assign({__ym: true, action: action, id: id}, extra || {})
+                // remember id for device-flow event matching before sending
+                if (action === 'startDeviceAuth') deviceAuthId = id
+                try { console.log('[ya-view] call →', action, id) } catch (_) {}
+                safeSend(msg, 0)
+                setTimeout(function () {
+                    if (pending[id]) {
+                        delete pending[id]
+                        try { console.warn('[ya-view] call timeout', action, id) } catch (_) {}
+                        reject(new Error('timeout: ' + action))
+                    }
+                }, 60000)
+            })
+        }
+
+        API.messaging.onMessage(function (msg) {
+            if (!msg || !msg.__ym) return
+            try { console.log('[ya-view] msg ←', msg.event || msg.action || (msg.ok ? 'reply-ok' : 'reply-err'), msg.id) } catch (_) {}
+            // Background fire-and-forget device-flow events (no pending entry).
+            if (msg.event === 'deviceAuthFinalizing' && msg.id === deviceAuthId) {
+                onDeviceAuthFinalizing()
+                return
+            }
+            if (msg.event === 'deviceAuthDone' && msg.id === deviceAuthId) {
+                onDeviceAuthDone(msg.account)
+                return
+            }
+            if (msg.event === 'deviceAuthError' && msg.id === deviceAuthId) {
+                onDeviceAuthError(msg.error)
+                return
+            }
+            if (!msg.id) return
+            var p = pending[msg.id]
+            if (!p) return
+            delete pending[msg.id]
+            if (msg.ok) p.resolve(msg.payload)
+            else p.reject(new Error((msg.payload && msg.payload.error) || 'error'))
+        })
+
+        // ----- toast / alert helpers -----
+        var toastTimer = null
+
+        function toast(text) {
+            var el = $('toast')
+            el.textContent = text
+            el.classList.add('show')
+            clearTimeout(toastTimer)
+            toastTimer = setTimeout(function () {
+                el.classList.remove('show')
+            }, 2400)
+        }
+
+        function showAlert(kind, text) {
+            var el = $('alert')
+            el.className = 'alert show ' + kind
+            $('alert-icon').textContent = kind === 'error' ? 'error' : 'check_circle'
+            $('alert-text').textContent = text
+        }
+
+        function clearAlert() {
+            $('alert').className = 'alert'
+        }
+
+        // ----- i18n -----
+        // setText/setHtml: safe setters — if the element isn't in the DOM
+        // (e.g. commented out), just skip it. Without this, one missing
+        // node would crash the entire applyI18n.
+        function setText(id, key, params) {
+            var el = $(id)
+            if (el) el.textContent = t(key, params)
+        }
+
+        function setHtml(id, key, params) {
+            var el = $(id)
+            if (el) el.innerHTML = t(key, params)
+        }
+
+        function setAttr(id, attr, key, params) {
+            var el = $(id)
+            if (el) el[attr] = t(key, params)
+        }
+
+        function applyI18n() {
+            setText('brand-title', 'app.title')
+            setText('brand-desc', 'login.intro')
+            setText('device-title', 'login.deviceTitle')
+            setText('device-1', 'login.device1')
+            setText('device-2', 'login.device2')
+            setText('device-3', 'login.device3')
+            setText('btn-device-label', 'login.deviceSignIn')
+            setText('device-code-hint', 'login.deviceCodeHint')
+            setText('device-waiting', 'login.deviceWaiting')
+            setText('btn-device-cancel-label', 'login.deviceCancel')
+            setText('divider-text', 'login.or')
+            setText('manual-toggle-label', 'login.manualToggle')
+            setText('help-title', 'login.helpTitle')
+            setText('help-1', 'login.help1')
+            setHtml('help-2', 'login.help2')
+            setText('help-3', 'login.help3')
+            setText('lbl-token', 'login.tokenLabel')
+            setAttr('token', 'placeholder', 'login.tokenPlaceholder')
+            setText('desc-token', 'login.tokenHint')
+            setText('btn-login-label', 'login.signIn')
+            setText('btn-refresh-label', 'account.refresh')
+            setText('btn-logout-label', 'account.signOut')
+            // PLUG_FIX Session 6: the activation button label depends on isActive(),
+            // and applyTexts is called on every language change → resync.
+            syncProviderToggleLabel()
+            setText('settings-title', 'settings.title')
+            setText('rec-history-label', 'settings.recordHistory')
+            setText('rec-history-hint', 'settings.recordHistoryHint')
+            setText('quality-label', 'settings.quality')
+            setText('quality-hint', 'settings.qualityHint')
+            setText('quality-opt-low', 'settings.qualityLow')
+            setText('quality-opt-normal', 'settings.qualityNormal')
+            setText('quality-opt-high', 'settings.qualityHigh')
+            // SHARE_TRACK_PLAN Session 13 — Share Mode dropdown (Plugin API v23).
+            setText('share-mode-label', 'settings.shareMode')
+            setText('share-mode-hint', 'settings.shareModeHint')
+            setText('share-mode-opt-link', 'settings.shareModeLink')
+            setText('share-mode-opt-file-with-link', 'settings.shareModeFileWithLink')
+            setText('share-mode-opt-file', 'settings.shareModeFile')
+            // Refresh custom dropdown trigger labels after a language change
+            // (menu items are already translated above — pick up the new text).
+            if (typeof qualityDropdown !== 'undefined' && qualityDropdown) qualityDropdown.refreshLabel()
+            if (typeof shareModeDropdown !== 'undefined' && shareModeDropdown) shareModeDropdown.refreshLabel()
+        }
+
+        try {
+            API.i18n.onChange(function () {
+                applyI18n()
+                renderAccount()
+            })
+        } catch (e) {
+        }
+
+        // ----- view state -----
+        var account = null // { uid, displayName, hasSubscription }
+
+        function showLogin() {
+            $('view-login').classList.remove('hidden')
+            $('view-account').classList.add('hidden')
+            hideDeviceCard()
+        }
+
+        function showAccount() {
+            $('view-login').classList.add('hidden')
+            $('view-account').classList.remove('hidden')
+            renderAccount()
+            loadRecHistoryToggle()
+            loadQualitySelect()
+        }
+
+        function renderAccount() {
+            if (!account) return
+            $('ac-name').textContent = account.displayName || account.uid || t('account.unknown')
+            var sub = $('ac-sub')
+            if (account.hasSubscription === true) {
+                sub.innerHTML = '<span class="badge ok"><i class="material-symbols-rounded">check_circle</i>' +
+                    escapeHtml(t('account.subscribed')) + '</span>'
+            } else if (account.hasSubscription === false) {
+                sub.innerHTML = '<span class="badge warn"><i class="material-symbols-rounded">warning</i>' +
+                    escapeHtml(t('account.noSubscription')) + '</span>'
+            } else {
+                sub.innerHTML = '<span class="badge">' + escapeHtml(t('account.statusUnknown')) + '</span>'
+            }
+        }
+
+        function setLoading(btn, labelEl, loading, idleKey) {
+            if (loading) {
+                btn.disabled = true
+                labelEl.innerHTML = '<span class="spinner"></span>'
+            } else {
+                btn.disabled = false
+                labelEl.textContent = t(idleKey)
+            }
+        }
+
+        // ===== OAuth Device Flow (primary) =====
+        var deviceActive = false
+
+        // Current verificationUrl, used by the "Open ya.ru/device" button
+        // (system.openLink). Stored separately so the error fallback to
+        // https://ya.ru/device is predictable.
+        var deviceVerificationUrl = 'https://ya.ru/device'
+
+        function showDeviceCard(info) {
+            $('device-help').classList.add('hidden')
+            $('btn-device').classList.add('hidden')
+            $('divider').classList.add('hidden')
+            $('manual-toggle').classList.add('hidden')
+            $('manual-body').classList.add('hidden')
+            $('device-code').textContent = info.userCode || '— — — —'
+            deviceVerificationUrl = info.verificationUrl || 'https://ya.ru/device'
+            var link = $('device-link')
+            link.textContent = deviceVerificationUrl
+            link.href = deviceVerificationUrl
+            $('device-code-card').classList.remove('hidden')
+            // Force-restart the spinner animation. WKWebView (Tauri) pauses
+            // CSS animations on elements inside display:none, and when
+            // .hidden is removed it sometimes doesn't resume them correctly —
+            // the spinner is visible but not spinning. Remove the class, force
+            // a reflow, put it back — the animation restarts from scratch.
+            restartSpinners($('device-code-card'))
+        }
+
+        // Generic helper: restarts CSS animations for all .spinner elements
+        // inside the given container (or the whole document if not specified).
+        //
+        // Preferred path is Web Animations API (getAnimations): it
+        // restarts the animation without a reflow and doesn't reset the
+        // composite layer, which was the cause of occasional freezes in
+        // WKWebView. Fallback (animation:none + reflow + animation:'') is
+        // kept for older engines where getAnimations() isn't available.
+        function restartSpinners(root) {
+            var scope = root || document
+            var nodes = scope.querySelectorAll ? scope.querySelectorAll('.spinner') : []
+            for (var i = 0; i < nodes.length; i++) {
+                var el = nodes[i]
+                if (typeof el.getAnimations === 'function') {
+                    try {
+                        var anims = el.getAnimations()
+                        if (anims && anims.length) {
+                            for (var j = 0; j < anims.length; j++) {
+                                try {
+                                    anims[j].cancel()
+                                    anims[j].play()
+                                } catch (_) { /* ignore */ }
+                            }
+                            continue
+                        }
+                    } catch (_) { /* fall through to fallback below */ }
+                }
+                // Fallback: remove/restore animation via reflow.
+                el.style.animation = 'none'
+                // eslint-disable-next-line no-unused-expressions
+                el.offsetHeight
+                el.style.animation = ''
+            }
+        }
+
+        // Open http(s) links in the external browser.
+        // Three-tier fallback strategy, because depending on host version /
+        // environment, some APIs may not be available in the plugin iframe:
+        //   1. API.system.openLink — Plugin API v6 (preferred). Route:
+        //      shim → host RPC → @tauri-apps/plugin-opener (system browser).
+        //   2. Delegate to background via messaging.send({action:
+        //      'openExternalLink'}). The background runs in a worker where
+        //      the shim may be newer, and openLink is often available there.
+        //   3. API.modals.alert — guaranteed to work (modals.alert permission
+        //      in manifest). Show a modal with the URL — user copies and
+        //      opens manually. Better than "failed to open".
+        // window.open is NEVER used — always blocked in a sandboxed iframe.
+        function openExternalUrl(url) {
+          if (!url) return;
+          // 1) Direct Plugin API v6.
+          if (API && API.system && typeof API.system.openLink === 'function') {
+            API.system.openLink(url).then(function (ok) {
+              if (!ok) tryBackgroundOpenLink(url);
+            }, function (err) {
+              console.warn('[ya-view] API.system.openLink rejected:', err);
+              tryBackgroundOpenLink(url);
+            });
+            return;
+          }
+          // 2) Delegate to background.
+          tryBackgroundOpenLink(url);
+        }
+
+        function tryBackgroundOpenLink(url) {
+          console.warn('[ya-view] system.openLink unavailable in view, delegating to background, url:', url);
+          call('openExternalLink', { url: url }).then(function (res) {
+            if (!res || res.ok !== true) showManualOpenModal(url);
+          }, function (err) {
+            console.warn('[ya-view] background openExternalLink failed:', err);
+            showManualOpenModal(url);
+          });
+        }
+
+        // Guaranteed fallback — modal dialog with the URL for manual opening.
+        // modals.alert is in the manifest, so this always works.
+        function showManualOpenModal(url) {
+          if (API && API.modals && typeof API.modals.alert === 'function') {
+            try {
+              API.modals.alert({
+                title: t('app.title'),
+                message: t('error.openLinkFailed', { url: url }) + '\n\n' + url,
+                confirmText: 'OK'
+              });
+              return;
+            } catch (_) {}
+          }
+          // Last-resort fallback — inline alert block in the view itself.
+          showAlert('error', t('error.openLinkFailed', { url: url }) + ' — ' + url);
+        }
+
+        function openDevicePage(e) {
+          if (e && typeof e.preventDefault === 'function') e.preventDefault();
+          openExternalUrl(deviceVerificationUrl || 'https://ya.ru/device');
+          return false;
+        }
+
+        // Delegated click handler for http(s) links inside the plugin
+        // (sandboxed iframe blocks target="_blank" and window.open).
+        function openAnyLink(e) {
+          var a = e.target && (e.target.closest ? e.target.closest('a[href^="http"]') : null);
+          if (!a) return;
+          var url = a.getAttribute('href');
+          if (!url) return;
+          if (typeof e.preventDefault === 'function') e.preventDefault();
+          openExternalUrl(url);
+        }
+
+        // Plugin API v6: copy the code to the system clipboard via
+        // system.copyToClipboard. Confirmation animation via .copied class
+        // and swapping the icon from content_copy → check.
+        var copyResetTimer = null
+
+        function copyDeviceCode() {
+            var code = ($('device-code').textContent || '').trim()
+            if (!code || code === '— — — —') return
+
+            function showCopied() {
+                var btn = $('btn-copy-code')
+                var icon = $('btn-copy-code-icon')
+                if (btn) btn.classList.add('copied')
+                if (icon) icon.textContent = 'check'
+                toast(t('login.codeCopied'))
+                clearTimeout(copyResetTimer)
+                copyResetTimer = setTimeout(function () {
+                    if (btn) btn.classList.remove('copied')
+                    if (icon) icon.textContent = 'content_copy'
+                }, 1500)
+            }
+
+            try {
+                if (API && API.system && typeof API.system.copyToClipboard === 'function') {
+                    API.system.copyToClipboard(code).then(function (ok) {
+                        if (ok) showCopied()
+                        else showAlert('error', t('login.codeCopyFailed'))
+                    }, function (err) {
+                        showAlert('error', t('error.loginFailed', {reason: String((err && err.message) || err)}))
+                    })
+                    return
+                }
+            } catch (e) {
+            }
+
+            // Fallback — navigator.clipboard / textarea hack.
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).then(showCopied, function () {
+                        showAlert('error', t('login.codeCopyFailed'))
+                    })
+                    return
+                }
+                var ta = document.createElement('textarea')
+                ta.value = code
+                ta.style.position = 'fixed'
+                ta.style.opacity = '0'
+                document.body.appendChild(ta)
+                ta.select()
+                var ok = document.execCommand('copy')
+                document.body.removeChild(ta)
+                if (ok) {
+                    showCopied()
+                } else {
+                    showAlert('error', t('login.codeCopyFailed'))
+                }
+            } catch (e) {
+                showAlert('error', t('login.codeCopyFailed'))
+            }
+        }
+
+        function hideDeviceCard() {
+            $('device-code-card').classList.add('hidden')
+            $('device-help').classList.remove('hidden')
+            $('btn-device').classList.remove('hidden')
+            $('divider').classList.remove('hidden')
+            $('manual-toggle').classList.remove('hidden')
+        }
+
+        function startDevice() {
+            clearAlert()
+            deviceActive = true
+            var btn = $('btn-device'), label = $('btn-device-label')
+            setLoading(btn, label, true)
+            call('startDeviceAuth').then(function (info) {
+                setLoading(btn, label, false, 'login.deviceSignIn')
+                showDeviceCard(info)
+            }, function (err) {
+                deviceActive = false
+                setLoading(btn, label, false, 'login.deviceSignIn')
+                showAlert('error', t('error.loginFailed', {reason: String((err && err.message) || err)}))
+            })
+        }
+
+        // Intermediate state: the Yandex token has been received, background
+        // is running login() (account/status + provider registration). Swap the
+        // spinner text to "Finishing sign-in…" so the user sees progress
+        // instead of a stuck "Waiting for confirmation".
+        function onDeviceAuthFinalizing() {
+            var el = $('device-waiting')
+            if (el) el.textContent = t('login.deviceFinalizing')
+        }
+
+        // Background pushes these when polling resolves (success/failure).
+        function onDeviceAuthDone(acc) {
+            deviceActive = false
+            account = acc || null
+            hideDeviceCard()
+            toast(t('notify.loggedIn', {name: (account && (account.displayName || account.uid)) || ''}))
+            showAccount()
+        }
+
+        function onDeviceAuthError(reason) {
+            deviceActive = false
+            hideDeviceCard()
+            if (reason && /cancel/i.test(reason)) return // user cancelled — stay silent
+            showAlert('error', t('error.loginFailed', {reason: reason || ''}))
+        }
+
+        function cancelDevice() {
+            deviceActive = false
+            call('cancelDeviceAuth').then(function () {
+            }, function () {
+            })
+            hideDeviceCard()
+        }
+
+        // ===== manual token (fallback) =====
+        var manualOpen = false
+
+        function toggleManual() {
+            manualOpen = !manualOpen
+            $('manual-body').classList.toggle('hidden', !manualOpen)
+            $('manual-chevron').textContent = manualOpen ? 'expand_less' : 'expand_more'
+        }
+
+        function doLogin() {
+            clearAlert()
+            var token = $('token').value.trim()
+            if (!token) {
+                showAlert('error', t('error.emptyToken'))
+                return
+            }
+            var btn = $('btn-login'), label = $('btn-login-label')
+            setLoading(btn, label, true)
+            call('login', {token: token}).then(function (res) {
+                account = (res && res.account) || null
+                $('token').value = ''
+                setLoading(btn, label, false, 'login.signIn')
+                toast(t('notify.loggedIn', {name: (account && (account.displayName || account.uid)) || ''}))
+                showAccount()
+            }, function (err) {
+                setLoading(btn, label, false, 'login.signIn')
+                showAlert('error', t('error.loginFailed', {reason: String((err && err.message) || err)}))
+            })
+        }
+
+        // ===== account actions =====
+        function doRefresh() {
+            clearAlert()
+            var btn = $('btn-refresh'), label = $('btn-refresh-label')
+            setLoading(btn, label, true)
+            call('refreshStatus').then(function (res) {
+                setLoading(btn, label, false, 'account.refresh')
+                if (!res || !res.authorized) {
+                    account = null
+                    showLogin()
+                    return
+                }
+                if (res.account) {
+                    account = res.account
+                    renderAccount()
+                    showAlert('success', t('account.refreshed'))
+                } else {
+                    account = null
+                    showLogin()
+                    showAlert('error', t('error.tokenRejected'))
+                }
+            }, function (err) {
+                setLoading(btn, label, false, 'account.refresh')
+                showAlert('error', t('error.refreshFailed', {reason: String((err && err.message) || err)}))
+            })
+        }
+
+        function doLogout() {
+            clearAlert()
+            var btn = $('btn-logout'), label = $('btn-logout-label')
+            setLoading(btn, label, true)
+            call('logout').then(function () {
+                account = null
+                setLoading(btn, label, false, 'account.signOut')
+                showLogin()
+                toast(t('notify.loggedOut'))
+            }, function (err) {
+                setLoading(btn, label, false, 'account.signOut')
+                showAlert('error', String((err && err.message) || err))
+            })
+        }
+
+        // ===== provider activation (PLUG_FIX) =====
+        // providerActive tracks local state. The ground truth comes from
+        // API.provider.isActive(). The UI is split into two containers:
+        //   - #provider-enable-row: visible when disabled ("Enable" button)
+        //   - #provider-active-row: visible when enabled (status + "Disable" button)
+        var providerActive = false
+
+        // Update labels (for language switching) — both containers.
+        function syncProviderToggleLabel() {
+            var enLbl = $('btn-provider-enable-label')
+            if (enLbl) enLbl.textContent = t('provider.enable')
+            var disLbl = $('btn-provider-disable-label')
+            if (disLbl) disLbl.textContent = t('provider.disable')
+            var actLbl = $('provider-active-label')
+            if (actLbl) actLbl.textContent = t('provider.activeStatus')
+        }
+
+        // Toggle container visibility based on providerActive.
+        function syncProviderUI() {
+            var enableRow = $('provider-enable-row')
+            var activeRow = $('provider-active-row')
+            if (enableRow) enableRow.classList.toggle('hidden', providerActive)
+            if (activeRow) activeRow.classList.toggle('hidden', !providerActive)
+        }
+
+        // Check if the provider API is available. If the host's hot-cached shim
+        // is old (v6, no provider.activate/isActive), the methods are missing —
+        // without an explicit check the button silently fails. Returns true if
+        // we can proceed, otherwise shows a readable alert.
+        function ensureProviderApi() {
+            if (!API || !API.provider) {
+                showAlert('error', 'Plugin API not available')
+                try { console.warn('[ya-view] API.provider missing, MusicPluginAPI=', API) } catch (_) {}
+                return false
+            }
+            if (typeof API.provider.activate !== 'function'
+                || typeof API.provider.deactivate !== 'function'
+                || typeof API.provider.isActive !== 'function') {
+                showAlert('error', 'Host does not support provider.activate (need Plugin API v7+, host runs v' + (API.version || '?') + '). Please update the app.')
+                try { console.warn('[ya-view] provider.activate API missing, version=', API.version, 'keys=', Object.keys(API.provider || {})) } catch (_) {}
+                return false
+            }
+            return true
+        }
+
+        function refreshProviderActive() {
+            if (!ensureProviderApi()) return
+            API.provider.isActive().then(function (active) {
+                providerActive = !!active
+                try { console.log('[ya-view] provider.isActive →', active) } catch (_) {}
+                syncProviderToggleLabel()
+                syncProviderUI()
+            }, function (err) {
+                try { console.warn('[ya-view] provider.isActive failed:', err) } catch (_) {}
+            })
+        }
+
+        // Activate the provider ("Enable" button).
+        function doProviderEnable() {
+            if (!ensureProviderApi()) return
+            var btn = $('btn-provider-enable'), label = $('btn-provider-enable-label')
+            if (!btn || !label) return
+            btn.disabled = true
+            var prevText = label.textContent
+            label.innerHTML = '<span class="spinner"></span>'
+            try { console.log('[ya-view] provider.activate() →') } catch (_) {}
+            API.provider.activate().then(function () {
+                try { console.log('[ya-view] provider.activate() OK') } catch (_) {}
+                providerActive = true
+                btn.disabled = false
+                label.textContent = prevText
+                syncProviderToggleLabel()
+                syncProviderUI()
+                toast(t('provider.activated'))
+                refreshProviderActive()
+            }, function (err) {
+                try { console.warn('[ya-view] provider.activate() failed:', err) } catch (_) {}
+                btn.disabled = false
+                label.textContent = prevText
+                showAlert('error', 'Activate failed: ' + String((err && err.message) || err))
+            })
+        }
+
+        // Deactivate the provider ("Disable" button in the status block).
+        function doProviderDisable() {
+            if (!ensureProviderApi()) return
+            var btn = $('btn-provider-disable'), label = $('btn-provider-disable-label')
+            if (!btn || !label) return
+            btn.disabled = true
+            var prevText = label.textContent
+            label.innerHTML = '<span class="spinner"></span>'
+            try { console.log('[ya-view] provider.deactivate() →') } catch (_) {}
+            API.provider.deactivate().then(function () {
+                try { console.log('[ya-view] provider.deactivate() OK') } catch (_) {}
+                providerActive = false
+                btn.disabled = false
+                label.textContent = prevText
+                syncProviderToggleLabel()
+                syncProviderUI()
+                toast(t('provider.deactivated'))
+                refreshProviderActive()
+            }, function (err) {
+                try { console.warn('[ya-view] provider.deactivate() failed:', err) } catch (_) {}
+                btn.disabled = false
+                label.textContent = prevText
+                showAlert('error', 'Deactivate failed: ' + String((err && err.message) || err))
+            })
+        }
+
+        // Wrap showAccount so that when we show the account view we also
+        // sync the activation button label with the host's real state.
+        var __showAccountOrig = showAccount
+        showAccount = function () {
+            __showAccountOrig()
+            refreshProviderActive()
+        }
+
+        // ----- wire up -----
+        $('btn-device').addEventListener('click', startDevice)
+        $('btn-device-cancel').addEventListener('click', cancelDevice)
+        $('btn-copy-code').addEventListener('click', copyDeviceCode)
+        $('device-link').addEventListener('click', openDevicePage)
+        // Delegated click handler for ALL http(s) links (including help-link
+        // and any future links in the plugin) — needed because a
+        // sandboxed iframe blocks target="_blank" and window.open.
+        document.addEventListener('click', openAnyLink)
+        $('manual-toggle').addEventListener('click', toggleManual)
+        $('btn-login').addEventListener('click', doLogin)
+        $('token').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault()
+                doLogin()
+            }
+        })
+        $('btn-refresh').addEventListener('click', doRefresh)
+        $('btn-logout').addEventListener('click', doLogout)
+        // PLUG_FIX: click handlers for provider enable/disable buttons.
+        var providerEnableEl = $('btn-provider-enable')
+        if (providerEnableEl) providerEnableEl.addEventListener('click', doProviderEnable)
+        var providerDisableEl = $('btn-provider-disable')
+        if (providerDisableEl) providerDisableEl.addEventListener('click', doProviderDisable)
+
+        // ===== record-history toggle =====
+        // The "Record listening history" checkbox is currently commented out
+        // in HTML, so all accesses to #rec-history-toggle are null-guarded.
+        // Without this guard, $('rec-history-toggle').addEventListener threw
+        // TypeError on load → the whole IIFE aborted → applyI18n/boot never
+        // ran → UI stayed on default English and never requested getAuthState.
+        function loadRecHistoryToggle() {
+            var el = $('rec-history-toggle')
+            if (!el) return
+            call('getRecordHistory').then(function (r) {
+                el.checked = !!(r && r.recordHistory !== false)
+            }, function () {
+                el.checked = true
+            })
+        }
+
+        var recHistEl = $('rec-history-toggle')
+        if (recHistEl) {
+            recHistEl.addEventListener('change', function (e) {
+                var enabled = !!e.target.checked
+                call('setRecordHistory', {enabled: enabled}).then(function () {
+                    toast(t('settings.saved'))
+                }, function (err) {
+                    e.target.checked = !enabled
+                    showAlert('error', String((err && err.message) || err))
+                })
+            })
+        }
+
+        // ===== Custom Dropdown controller (§5.12 — native <select> forbidden) =====
+        // Manages a single .dropdown: open/close, click-outside, Esc, value
+        // selection, active item highlight, and trigger label. The value
+        // selection logic is preserved — onSelect calls the same RPC as the
+        // old <select>.change, with rollback on error.
+        var openDropdown = null
+
+        function closeAllDropdowns() {
+            if (openDropdown) {
+                openDropdown.root.classList.remove('open')
+                openDropdown.trigger.setAttribute('aria-expanded', 'false')
+                openDropdown = null
+            }
+        }
+
+        // Global close handlers — registered once.
+        document.addEventListener('click', function (e) {
+            if (!openDropdown) return
+            if (!openDropdown.root.contains(e.target)) closeAllDropdowns()
+        })
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeAllDropdowns()
+        })
+
+        function createDropdown(rootId, triggerId, valueId, menuId, onSelect) {
+            var root = $(rootId), trigger = $(triggerId), valueEl = $(valueId), menu = $(menuId)
+            if (!root || !trigger || !valueEl || !menu) return null
+            var items = menu.querySelectorAll('.dropdown__item')
+            var current = null
+
+            function labelFor(v) {
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i].getAttribute('data-value') === v) {
+                        var lbl = items[i].querySelector('.dropdown__item-label')
+                        return lbl ? lbl.textContent : v
+                    }
+                }
+                return v
+            }
+
+            // Update highlight/label without calling onSelect (silent).
+            function setValue(v) {
+                current = v
+                valueEl.textContent = labelFor(v)
+                for (var i = 0; i < items.length; i++) {
+                    items[i].classList.toggle('selected', items[i].getAttribute('data-value') === v)
+                    items[i].setAttribute('aria-selected', items[i].getAttribute('data-value') === v ? 'true' : 'false')
+                }
+            }
+
+            trigger.addEventListener('click', function (e) {
+                e.stopPropagation()
+                var isOpen = root.classList.contains('open')
+                closeAllDropdowns()
+                if (!isOpen) {
+                    root.classList.add('open')
+                    trigger.setAttribute('aria-expanded', 'true')
+                    openDropdown = {root: root, trigger: trigger}
+                }
+            })
+
+            for (var i = 0; i < items.length; i++) {
+                (function (item) {
+                    item.addEventListener('click', function (e) {
+                        e.stopPropagation()
+                        var v = item.getAttribute('data-value')
+                        closeAllDropdowns()
+                        if (v === current) return
+                        if (typeof onSelect === 'function') onSelect(v, setValue)
+                    })
+                })(items[i])
+            }
+
+            return {setValue: setValue, getValue: function () { return current }, refreshLabel: function () { if (current != null) valueEl.textContent = labelFor(current) }}
+        }
+
+        // ===== quality dropdown =====
+        // Stream/download quality level. The background stores the choice in
+        // qualityPreference and invalidates streamCache when it changes,
+        // so the next resolveStream returns a URL with the new bitrate.
+        var lastQuality = 'high'
+        var qualityDropdown = createDropdown('quality-dropdown', 'quality-trigger', 'quality-value', 'quality-menu',
+            function (level, setValue) {
+                var prev = lastQuality
+                setValue(level)
+                call('setQuality', {quality: level}).then(function () {
+                    lastQuality = level
+                    toast(t('settings.saved'))
+                }, function (err) {
+                    // Rollback selection on error.
+                    setValue(prev)
+                    showAlert('error', String((err && err.message) || err))
+                })
+            })
+
+        function loadQualitySelect() {
+            call('getQuality').then(function (r) {
+                var q = (r && r.quality) || 'high'
+                lastQuality = q
+                if (qualityDropdown) qualityDropdown.setValue(q)
+            }, function () {
+                lastQuality = 'high'
+                if (qualityDropdown) qualityDropdown.setValue('high')
+            })
+        }
+
+        // ===== SHARE_TRACK_PLAN Session 13 — Share Mode dropdown (Plugin API v23) =====
+        // Lets the user choose what the host's "Share" button does.
+        // The background stores the choice in API.storage (SHARE_MODE_KEY='shareMode'),
+        // the host reads it via provider.getShareMode() when "Share" is clicked
+        // in TrackContextMenu and delegates to one of three paths:
+        //   'link'           → share(entity)            (v13 behavior, link only)
+        //   'file_with_link' → shareFile(withLink:true) (file + URL in body)
+        //   'file'           → shareFile(withLink:false) (file only)
+        // If the plugin lacks the shareFile capability, the host does a
+        // graceful fallback to 'link' (see useShare.shareTrack).
+        var SHARE_MODE_VALUES_UI = ['link', 'file', 'file_with_link']
+        var lastShareMode = 'link'
+        var shareModeDropdown = createDropdown('share-mode-dropdown', 'share-mode-trigger', 'share-mode-value', 'share-mode-menu',
+            function (v, setValue) {
+                if (SHARE_MODE_VALUES_UI.indexOf(v) < 0) v = 'link'
+                var prev = lastShareMode
+                setValue(v)
+                call('setShareMode', {mode: v}).then(function () {
+                    lastShareMode = v
+                    toast(t('settings.saved'))
+                }, function (err) {
+                    setValue(prev)
+                    showAlert('error', String((err && err.message) || err))
+                })
+            })
+
+        function loadShareModeSelect() {
+            if (!shareModeDropdown) return
+            call('getShareMode').then(function (r) {
+                var v = (r && r.value) || 'link'
+                if (SHARE_MODE_VALUES_UI.indexOf(v) < 0) v = 'link'
+                lastShareMode = v
+                shareModeDropdown.setValue(v)
+            }, function () {
+                lastShareMode = 'link'
+                shareModeDropdown.setValue('link')
+            })
+        }
+        // Init label/highlight with the default value before loading.
+        if (shareModeDropdown) shareModeDropdown.setValue(lastShareMode)
+
+        // ----- boot -----
+        // Apply the correct locale RIGHT AWAY at boot, and again after a
+        // short delay — in case the host's init message with the locale
+        // arrives after the first render (race in Tauri webview).
+        function boot() {
+            applyI18n()
+            setTimeout(applyI18n, 50)
+
+            // SHARE_TRACK_PLAN Session 13: pull the current share-mode
+            // from background (API.storage cache). Doesn't block boot — best-effort.
+            loadShareModeSelect()
+
+            function handleAuthRes(res) {
+                if (res && res.authorized) {
+                    account = res.account || null
+                    showAccount()
+                    call('refreshStatus').then(function (r) {
+                        if (r && r.authorized && r.account) {
+                            account = r.account
+                            renderAccount()
+                        } else if (r && !r.authorized) {
+                            account = null
+                            showLogin()
+                        }
+                    }, function () {
+                    })
+                    return true
+                }
+                return false
+            }
+
+            call('getAuthState').then(function (res) {
+                if (!handleAuthRes(res)) {
+                    // Don't give up immediately: the worker may not have warmed
+                    // statusCache yet (eagerAuthWarmup still in flight). One silent retry.
+                    setTimeout(function () {
+                        call('getAuthState').then(function (res2) {
+                            if (!handleAuthRes(res2)) {
+                                account = null
+                                showLogin()
+                            }
+                        }, function () {
+                            account = null
+                            showLogin()
+                        })
+                    }, 500)
+                }
+            }, function () {
+                // RPC failed/timed out — retry once before showing login.
+                setTimeout(function () {
+                    call('getAuthState').then(function (res2) {
+                        if (!handleAuthRes(res2)) {
+                            showLogin()
+                        }
+                    }, function () {
+                        showLogin()
+                    })
+                }, 500)
+            })
+        }
+
+        if (API && typeof API.ready === 'function') {
+            API.ready().then(boot, boot)
+        } else {
+            boot()
+        }
+    })()
+</script>
+</body>
+</html>
