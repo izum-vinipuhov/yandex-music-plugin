@@ -1,0 +1,16 @@
+{
+  "versions": [
+    {
+      "version": "0.1.1",
+      "apiVersion": 23,
+      "minAppVersion": "0.1.2",
+      "zip": "https://github.com/izum-vinipuhov/yandex-music-plugin/releases/download/v0.1.1/yandex-music-0.1.1.zip"
+    },
+    {
+      "version": "0.1.0",
+      "apiVersion": 23,
+      "minAppVersion": "0.1.2",
+      "zip": "https://github.com/izum-vinipuhov/yandex-music-plugin/releases/download/v0.1.0/yandex-music-0.1.0.zip"
+    }
+  ]
+}
